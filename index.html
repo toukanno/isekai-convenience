@@ -1,1 +1,119 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>異世界でコンビニを経営するシミュレーター</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>🏪 異世界コンビニ 異世界でコンビニを経営するシミュレーター</h1><p class="sub">isekai-convenience</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>異世界コンビニ</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#0a1628,#1a0a30);color:#e2e8f0;min-height:100vh}
+.c{max-width:540px;margin:0 auto;padding:12px}
+h1{text-align:center;font-size:1.4rem;padding:8px 0;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.bi{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px;text-align:center}
+.bl{font-size:.6rem;color:#94a3b8}.bv{font-size:1rem;font-weight:700;color:#fbbf24}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;padding:10px;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s}
+.tab.active{background:rgba(99,102,241,.2);border-color:rgba(99,102,241,.5);color:#a5b4fc}
+.panel{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-bottom:12px}
+.panel h2{font-size:.9rem;color:#a5b4fc;margin-bottom:10px}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:all .2s;user-select:none}
+.item:hover{border-color:rgba(99,102,241,.4)}
+.item:active{transform:scale(.95)}
+.item-e{font-size:1.8rem}.item-n{font-size:.7rem;font-weight:600;margin-top:2px}
+.item-s{font-size:.6rem;color:#94a3b8}
+.cust-area{min-height:80px}
+.cust{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border-radius:12px;padding:10px;margin-bottom:8px;animation:slideIn .3s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.cust-e{font-size:2rem}.cust-info{flex:1;font-size:.8rem}
+.cust-name{font-weight:600}.cust-want{color:#94a3b8;font-size:.7rem}
+.btn{border:none;padding:6px 14px;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit;color:#fff;transition:all .2s}
+.btn:active{transform:scale(.95)}
+.btn-sell{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.btn-stock{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+.btn-day{background:linear-gradient(135deg,#8b5cf6,#6d28d9);width:100%;padding:14px;font-size:1rem;border-radius:12px}
+.stock-count{font-size:.65rem;color:#fbbf24;margin-top:2px}
+.log{background:rgba(0,0,0,.3);border-radius:10px;padding:8px;max-height:100px;overflow-y:auto;font-size:.7rem;color:#64748b;line-height:1.6;margin-top:10px}
+</style></head><body>
+<div class="c">
+<h1>異世界コンビニ</h1>
+<div class="bar">
+<div class="bi"><div class="bl">ゴールド</div><div class="bv" id="gold">300</div></div>
+<div class="bi"><div class="bl">日数</div><div class="bv" id="day">1</div></div>
+<div class="bi"><div class="bl">評判</div><div class="bv" id="rep">10</div></div>
+<div class="bi"><div class="bl">売上</div><div class="bv" id="sales">0</div></div>
+</div>
+<div class="tabs">
+<div class="tab active" onclick="switchTab('shop')">店舗</div>
+<div class="tab" onclick="switchTab('stock')">仕入れ</div>
+</div>
+<div id="view"></div>
+<button class="btn btn-day" onclick="nextDay()">次の日へ進む</button>
+<div class="log" id="log"></div>
+</div>
+<script>
+const products=[
+  {name:'回復ポーション',emoji:'🧪',cost:20,price:50,pop:['elf','human','dwarf']},
+  {name:'マナドリンク',emoji:'💎',cost:30,price:70,pop:['elf','wizard']},
+  {name:'ドワーフビール',emoji:'🍺',cost:15,price:40,pop:['dwarf','human']},
+  {name:'エルフパン',emoji:'🍞',cost:10,price:25,pop:['elf','human']},
+  {name:'魔法キャンディ',emoji:'🍬',cost:25,price:60,pop:['wizard','elf']},
+  {name:'冒険者弁当',emoji:'🍱',cost:35,price:80,pop:['human','dwarf']},
+  {name:'スライムゼリー',emoji:'🟢',cost:5,price:15,pop:['human','wizard']},
+  {name:'ドラゴンジャーキー',emoji:'🥩',cost:50,price:120,pop:['dwarf','human']},
+  {name:'精霊の水',emoji:'💧',cost:40,price:90,pop:['elf','wizard']}
+];
+const custTypes=[
+  {name:'エルフの旅人',emoji:'🧝',race:'elf'},
+  {name:'ドワーフ戦士',emoji:'⛏️',race:'dwarf'},
+  {name:'人間の冒険者',emoji:'⚔️',race:'human'},
+  {name:'魔法使い',emoji:'🧙',race:'wizard'},
+  {name:'エルフの姫',emoji:'👸',race:'elf'},
+  {name:'ドワーフの鍛冶師',emoji:'🔨',race:'dwarf'}
+];
+let st={gold:300,day:1,rep:10,sales:0,inv:{},tab:'shop',custs:[]};
+function log(m){const l=document.getElementById('log');l.innerHTML=m+'<br>'+l.innerHTML}
+function updateBar(){
+  document.getElementById('gold').textContent=st.gold;
+  document.getElementById('day').textContent=st.day;
+  document.getElementById('rep').textContent=st.rep;
+  document.getElementById('sales').textContent=st.sales;
+}
+function switchTab(t){st.tab=t;document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',i===(t==='shop'?0:1)));render()}
+function render(){
+  updateBar();const v=document.getElementById('view');
+  if(st.tab==='shop'){
+    let custHTML='';
+    if(st.custs.length){
+      custHTML=st.custs.map((c,ci)=>{
+        const wants=products.filter(p=>p.pop.includes(c.race)&&(st.inv[p.name]||0)>0);
+        return`<div class="cust"><div class="cust-e">${c.emoji}</div><div class="cust-info"><div class="cust-name">${c.name}</div><div class="cust-want">欲しい: ${products.filter(p=>p.pop.includes(c.race)).map(p=>p.emoji).join('')}</div></div><div>${wants.length?wants.map(p=>`<button class="btn btn-sell" onclick="sellTo(${ci},'${p.name}')" style="margin:2px">${p.emoji}${p.price}G</button>`).join(''):'<span style="font-size:.7rem;color:#f87171">在庫なし</span>'}</div></div>`;
+      }).join('');
+    }else{custHTML='<div style="text-align:center;color:#64748b;padding:20px;font-size:.85rem">お客様を待っています...<br>「次の日へ」を押してください</div>'}
+    const invItems=Object.entries(st.inv).filter(([,v])=>v>0);
+    const invHTML=invItems.length?`<div class="panel"><h2>在庫</h2><div class="shelf">${invItems.map(([k,v])=>{const p=products.find(x=>x.name===k);return`<div class="item"><div class="item-e">${p.emoji}</div><div class="item-n">${p.name}</div><div class="stock-count">x${v}</div></div>`}).join('')}</div></div>`:'';
+    v.innerHTML=`<div class="panel"><h2>お客様</h2><div class="cust-area">${custHTML}</div></div>${invHTML}`;
+  }else{
+    v.innerHTML=`<div class="panel"><h2>仕入れ (所持金: ${st.gold}G)</h2><div class="shelf">${products.map(p=>`<div class="item" onclick="buyItem('${p.name}')"><div class="item-e">${p.emoji}</div><div class="item-n">${p.name}</div><div class="item-s">仕入${p.cost}G → 販売${p.price}G</div><div class="stock-count">在庫: ${st.inv[p.name]||0}</div></div>`).join('')}</div></div>`;
+  }
+}
+function buyItem(name){
+  const p=products.find(x=>x.name===name);
+  if(st.gold<p.cost){log('ゴールドが足りません！');return}
+  st.gold-=p.cost;st.inv[p.name]=(st.inv[p.name]||0)+1;
+  log(`${p.emoji}${p.name}を仕入れた (-${p.cost}G)`);render();
+}
+function sellTo(ci,name){
+  const c=st.custs[ci],p=products.find(x=>x.name===name);
+  if(!st.inv[p.name])return;
+  st.inv[p.name]--;st.gold+=p.price;st.sales+=p.price;st.rep+=2;
+  log(`${c.emoji}${c.name}に${p.emoji}${p.name}を販売！(+${p.price}G)`);
+  st.custs.splice(ci,1);render();
+}
+function nextDay(){
+  st.day++;
+  const numCust=Math.min(2+Math.floor(st.rep/15),6);
+  st.custs=[];
+  for(let i=0;i<numCust;i++)st.custs.push({...custTypes[Math.floor(Math.random()*custTypes.length)]});
+  log(`--- ${st.day}日目 --- ${numCust}人のお客様が来店！`);
+  st.tab='shop';document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',i===0));
+  render();
+}
+render();
+</script></body></html>
