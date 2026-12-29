@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する異世界コンビニアプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/isekai-convenience/
+
+## ライセンス
+
+[MIT License](LICENSE)
